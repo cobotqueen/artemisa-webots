@@ -1,0 +1,8 @@
+# Lo que genera Webots al compilar o al abrir el mundo en cada ordenador
+controllers/*/build/
+controllers/*/*.exe
+controllers/mir200_teleop/mir200_teleop
+controllers/ur3e_inspeccion/ur3e_inspeccion
+worlds/.*.wbproj
+worlds/.*.jpg
+__pycache__/
