@@ -2,6 +2,8 @@
 
 Proyecto de innovación de FP con CaixaBank Dualiza: Campus Digital FP (Zaragoza), IES Javier García Téllez (Cáceres) y Eiffage.
 
+**Verlo sin instalar nada:** animación de la ruta de inspección en https://webots.cloud/AcBSVL0
+
 MiR200 con un UR3e y una cámara encima, dentro de un centro de transformación genérico.
 Hecho para Webots R2027a.
 
@@ -31,8 +33,13 @@ Hay dos formas, y se pueden mezclar:
 | 2 | UR3e: inspección al frente (cámara a 1,02 m) |
 | 3 / 4 | UR3e: inspección a la izquierda / derecha |
 | 5 / 6 | UR3e: inspección al frente alta (1,26 m) / baja (0,87 m) |
+| R | Ruta de inspección automática: cuadro de BT, celdas de MT y transformador (unos 45 s) |
 
 La velocidad se queda puesta: no hace falta mantener la tecla, y se para con Espacio o PARAR.
+
+La ruta automática sale de la posición inicial (reinicia antes la simulación con ⏮) y cualquier orden
+manual la cancela. No es navegación autónoma: son tramos fijos medidos con los encoders de las ruedas,
+sin mapa ni detección de obstáculos. Hay una grabación en https://webots.cloud/AcBSVL0
 
 Para ver lo que ven los láseres: *View → Optional Rendering → Show Lidar Point Cloud*.
 Modo demo sin teclado: pon `"demo"` en el campo `controllerArgs` de cada robot.
@@ -60,13 +67,13 @@ Modo demo sin teclado: pon `"demo"` en el campo `controllerArgs` de cada robot.
 
 ## Publicarlo para que lo manejen los alumnos desde el navegador (webots.cloud)
 
-1. Este repositorio ya tiene lo necesario (`Dockerfile`, `webots.yml`).
-2. En https://webots.cloud/simulation se pulsa *Add a new simulation* y se pega la dirección del mundo:
-   `https://github.com/cobotqueen/artemisa-webots/blob/main/worlds/artemisa_centro_transformacion.wbt`
+1. Este repositorio ya tiene lo necesario (`Dockerfile`, `webots.yml`) y está registrado en webots.cloud.
+2. Enlace para lanzarlo: https://webots.cloud/run?version=R2027a&url=https://github.com/cobotqueen/artemisa-webots/blob/main/worlds/artemisa_centro_transformacion.wbt&type=demo
 3. webots.cloud devuelve un enlace. Al abrirlo, un servidor arranca Webots y lo emite al navegador;
    los alumnos lo manejan con el panel de botones (el teclado de la vista 3D no viaja por internet).
 
 Aviso: los servidores públicos de webots.cloud son compartidos y no garantizan plaza ni rapidez.
+El 13-12-2026 no había ninguno en línea («No simulation server available») y no se pudo probar.
 Probadlo con tiempo antes de una clase; cada alumno conectado es una simulación distinta.
 
 ## Lo que es una simplificación (y está pendiente)
