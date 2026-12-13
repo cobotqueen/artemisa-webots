@@ -2,7 +2,7 @@
 <html lang="es">
 <!--
   ARTEMISA - Panel de mando del MiR200 y del UR3e (ventana de robot de Webots).
-  Manda textos al controlador mir200_teleop: "adelante", "atras", "izquierda", "derecha", "parar" y "pose:N".
+  Manda textos al controlador mir200_teleop: "adelante", "atras", "izquierda", "derecha", "parar", "pose:N" y "ruta".
   Recibe "estado:v;w" con la velocidad de avance (m/s) y de giro (rad/s).
   Funciona igual en Webots de escritorio y en el navegador con webots.cloud.
 -->
@@ -39,6 +39,7 @@
     .poses kbd { display: inline-block; min-width: 1.5em; text-align: center; margin-right: 6px; padding: 1px 4px; border-radius: 4px;
                  background: var(--fondo); color: var(--acento); font: inherit; font-weight: 700; }
     .poses button.activo kbd, .poses button:active kbd { background: #111; }
+    #ruta { width: 100%; font-weight: 600; }
     p.ayuda { margin: 0; color: var(--tenue); font-size: 12.5px; line-height: 1.45; }
     #conexion { color: var(--tenue); }
     #conexion.ok { color: #62d26f; }
@@ -83,11 +84,15 @@
       document.querySelectorAll('[data-pose]').forEach((b) => b.addEventListener('click', () => pedirPose(b.dataset.pose)));
       marcarPose(1);
 
+      // Ruta de inspeccion automatica (cualquier otra orden la cancela)
+      document.getElementById('ruta').addEventListener('click', () => enviar('ruta'));
+
       // Con el panel en primer plano, el teclado tambien vale (flechas, espacio y 1-6).
       const teclas = { ArrowUp: 'adelante', ArrowDown: 'atras', ArrowLeft: 'izquierda', ArrowRight: 'derecha', ' ': 'parar' };
       window.addEventListener('keydown', (e) => {
         if (teclas[e.key]) { e.preventDefault(); enviar(teclas[e.key]); }
         else if (e.key >= '1' && e.key <= '6' && !e.repeat) pedirPose(e.key);
+        else if ((e.key === 'r' || e.key === 'R') && !e.repeat) enviar('ruta');
       });
     }
     // El modulo de arriba se carga despues que este script: esperamos a que avise.
@@ -125,7 +130,13 @@
     </div>
   </section>
 
+  <section>
+    <h2>Demostración</h2>
+    <button id="ruta">▶ Ruta de inspección automática</button>
+  </section>
+
   <p class="ayuda">Cada pulsación de ▲ suma 0,05 m/s (máx. 1,1) y la velocidad se queda puesta hasta que pulses PARAR.
-    Con este panel en primer plano también valen las flechas, la barra espaciadora y las teclas 1 a 6.</p>
+    Con este panel en primer plano también valen las flechas, la barra espaciadora, las teclas 1 a 6 y la R para la ruta.
+    La ruta sale de la posición inicial (reinicia la simulación antes) y cualquier otra orden la cancela.</p>
 </body>
 </html>
