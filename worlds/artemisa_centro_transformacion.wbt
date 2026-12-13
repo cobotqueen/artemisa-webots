@@ -1,0 +1,942 @@
+#VRML_SIM R2027a utf8
+# Proyecto ARTEMISA - Campus Digital FP (Zaragoza) / IES Javier Garcia Tellez (Caceres) / Eiffage
+# Gemelo digital v0.1: MiR200 + UR3e con camara, dentro de un centro de transformacion generico.
+# Mundo generado con herramientas/genera_mundo.py: para cambiar el recinto, edita ese script y vuelve a generarlo.
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/objects/factory/fire_extinguisher/protos/FireExtinguisher.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/devices/sick/protos/SickS300.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2027a/projects/robots/universal_robots/protos/UR3e.proto"
+EXTERNPROTO "../protos/Mir200.proto"
+
+WorldInfo {
+  info [
+    "ARTEMISA - inspeccion robotizada en un centro de transformacion"
+    "MiR200: flechas del teclado (espacio = parar). UR3e: teclas 1 a 6 para las poses."
+    "Tambien con botones: doble clic sobre el MiR200 para abrir su panel de mando."
+  ]
+  title "ARTEMISA - MiR200 + UR3e en centro de transformacion"
+  basicTimeStep 16
+  contactProperties [
+    ContactProperties {
+      material1 "wheel"
+      softCFM 0.0001
+    }
+  ]
+}
+Viewpoint {
+  orientation -0.43102 0.51481 0.74107 1.6925
+  position -1 -5.6 10.5
+  exposure 1.2
+}
+TexturedBackground {
+  texture "factory"
+}
+TexturedBackgroundLight {
+  texture "factory"
+  castShadows FALSE
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 4
+  location -1.5 0 2.5
+}
+PointLight {
+  attenuation 0 0 1
+  intensity 4
+  location 1.8 0 2.5
+}
+Floor {
+  size 14 12
+  tileSize 2 2
+  appearance PBRAppearance {
+    baseColor 0.55 0.55 0.53
+    roughness 0.9
+    metalness 0
+  }
+}
+FireExtinguisher {
+  translation 1.05 -2.3 0
+  enablePhysics FALSE
+}
+DEF ARTEMISA Mir200 {
+  translation 0 -0.9 0
+  rotation 0 0 1 1.5708
+  name "MiR200"
+  controller "mir200_teleop"
+  window "panel_artemisa"
+  frontLidarSlot [
+    SickS300 {
+      name "lidar_delantero"
+    }
+  ]
+  backLidarSlot [
+    SickS300 {
+      name "lidar_trasero"
+    }
+  ]
+  bodySlot [
+    Emitter {
+      name "radio"
+      channel 1
+    }
+    DEF MODULO_SUPERIOR Solid {
+      translation 0 0 0.201
+      children [
+        Shape {
+          appearance PBRAppearance {
+            baseColor 0.2 0.22 0.24
+            roughness 0.5
+            metalness 0.4
+          }
+          geometry Box {
+            size 0.6 0.44 0.4
+          }
+        }
+        Pose {
+          translation -0.301 0 0.02
+          rotation 0.57735 -0.57735 -0.57735 2.0944
+          children [
+            Shape {
+              appearance PBRAppearance {
+                baseColor 1 1 1
+                roughness 0.7
+                metalness 0
+                baseColorMap ImageTexture {
+                  url [
+                    "textures/riesgo_electrico.png"
+                  ]
+                }
+              }
+              geometry Plane {
+                size 0.2 0.2
+              }
+            }
+          ]
+        }
+        DEF BRAZO UR3e {
+          translation 0.16 0 0.2
+          name "UR3e"
+          controller "ur3e_inspeccion"
+          selfCollision FALSE
+          staticBase FALSE
+          toolSlot [
+            Receiver {
+              name "radio"
+              channel 1
+            }
+            DEF CAMARA Camera {
+              translation 0 0.06 0
+              rotation 0 0 1 1.5708
+              name "camara_rgb"
+              fieldOfView 1
+              width 640
+              height 480
+              children [
+                Pose {
+                  translation -0.03 0 0
+                  children [
+                    Shape {
+                      appearance PBRAppearance {
+                        baseColor 0.1 0.1 0.1
+                        roughness 0.4
+                        metalness 0.2
+                      }
+                      geometry Box {
+                        size 0.05 0.07 0.05
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+      name "modulo_superior"
+      boundingObject Box {
+        size 0.6 0.44 0.4
+      }
+      physics Physics {
+        density -1
+        mass 18
+      }
+    }
+  ]
+}
+# ---- Recinto del centro de transformacion (7 x 5 m, sin techo para poder verlo) ----
+Solid {
+  translation 0 2.6 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 7.4 0.2 2.6 } } ]
+  name "muro_norte_01"
+  boundingObject Box { size 7.4 0.2 2.6 }
+}
+Solid {
+  translation -3.6 0 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 0.2 5 2.6 } } ]
+  name "muro_oeste_02"
+  boundingObject Box { size 0.2 5 2.6 }
+}
+Solid {
+  translation 3.6 0 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 0.2 5 2.6 } } ]
+  name "muro_este_03"
+  boundingObject Box { size 0.2 5 2.6 }
+}
+Solid {
+  translation -2.2 -2.6 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 3 0.2 2.6 } } ]
+  name "muro_sur_izq_04"
+  boundingObject Box { size 3 0.2 2.6 }
+}
+Solid {
+  translation 2.2 -2.6 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 3 0.2 2.6 } } ]
+  name "muro_sur_der_05"
+  boundingObject Box { size 3 0.2 2.6 }
+}
+Solid {
+  translation 0 -2.6 2.4
+  children [ Shape { appearance PBRAppearance { baseColor 0.82 0.82 0.78 roughness 0.9 metalness 0 } geometry Box { size 1.4 0.2 0.4 } } ]
+  name "dintel_06"
+  boundingObject Box { size 1.4 0.2 0.4 }
+}
+Solid {
+  translation -0.72 -3.05 1.1
+  children [ Shape { appearance PBRAppearance { baseColor 0.35 0.37 0.38 roughness 0.4 metalness 0.6 } geometry Box { size 0.04 0.7 2.2 } } ]
+  name "puerta_izq_07"
+  boundingObject Box { size 0.04 0.7 2.2 }
+}
+Solid {
+  translation 0.72 -3.05 1.1
+  children [ Shape { appearance PBRAppearance { baseColor 0.35 0.37 0.38 roughness 0.4 metalness 0.6 } geometry Box { size 0.04 0.7 2.2 } } ]
+  name "puerta_der_08"
+  boundingObject Box { size 0.04 0.7 2.2 }
+}
+Pose {
+  translation -0.743 -3.05 1.5
+  rotation 0.57735 -0.57735 -0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/riesgo_electrico.png" ] } } geometry Plane { size 0.42 0.42 } } ]
+}
+Pose {
+  translation -1.6 -2.703 1.6
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/alta_tension.png" ] } } geometry Plane { size 1 0.5 } } ]
+}
+Pose {
+  translation 1.6 -2.703 1.6
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/riesgo_electrico.png" ] } } geometry Plane { size 0.5 0.5 } } ]
+}
+# ---- Transformador de potencia T1 (630 kVA, 20 kV / 420 V) en su celda, tras la barrera ----
+Solid {
+  translation 2.35 0.75 0.08
+  children [ Shape { appearance PBRAppearance { baseColor 0.15 0.15 0.15 roughness 0.5 metalness 0.7 } geometry Box { size 0.95 1.55 0.06 } } ]
+  name "trafo_bastidor_09"
+  boundingObject Box { size 0.95 1.55 0.06 }
+}
+Pose {
+  translation 2.02 0.15 0.06
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.06 height 0.05 } } ]
+}
+Pose {
+  translation 2.02 1.35 0.06
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.06 height 0.05 } } ]
+}
+Pose {
+  translation 2.68 0.15 0.06
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.06 height 0.05 } } ]
+}
+Pose {
+  translation 2.68 1.35 0.06
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.06 height 0.05 } } ]
+}
+Solid {
+  translation 2.35 0.75 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.3 } geometry Box { size 0.75 1.35 1.1 } } ]
+  name "trafo_cuba_10"
+  boundingObject Box { size 0.75 1.35 1.1 }
+}
+Solid {
+  translation 2.35 0.75 1.275
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.3 } geometry Box { size 0.85 1.45 0.05 } } ]
+  name "trafo_tapa_11"
+  boundingObject Box { size 0.85 1.45 0.05 }
+}
+Pose {
+  translation 1.875 0.15 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.15 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.259 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.259 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.368 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.368 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.477 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.477 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.586 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.586 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.695 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.695 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.804 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.804 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 0.913 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 0.913 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 1.022 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 1.022 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 1.131 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 1.131 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 1.24 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 1.24 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 1.875 1.349 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.825 1.349 0.7
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.4 } geometry Box { size 0.2 0.012 0.95 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.48
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.045 height 0.36 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.36
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.44
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.52
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.35 1.69
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Cylinder { radius 0.018 height 0.07 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.48
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.045 height 0.36 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.36
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.44
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.52
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 0.75 1.69
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Cylinder { radius 0.018 height 0.07 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.48
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.045 height 0.36 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.36
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.44
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.52
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.45 0.22 0.12 roughness 0.3 metalness 0 } geometry Cylinder { radius 0.075 height 0.02 } } ]
+}
+Pose {
+  translation 2.53 1.15 1.69
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Cylinder { radius 0.018 height 0.07 } } ]
+}
+Pose {
+  translation 2.13 0.3 1.37
+  children [ Shape { appearance PBRAppearance { baseColor 0.55 0.55 0.5 roughness 0.4 metalness 0 } geometry Cylinder { radius 0.035 height 0.14 } } ]
+}
+Pose {
+  translation 2.13 0.3 1.47
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.1 0.05 0.06 } } ]
+}
+Pose {
+  translation 2.13 0.6 1.37
+  children [ Shape { appearance PBRAppearance { baseColor 0.55 0.55 0.5 roughness 0.4 metalness 0 } geometry Cylinder { radius 0.035 height 0.14 } } ]
+}
+Pose {
+  translation 2.13 0.6 1.47
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.1 0.05 0.06 } } ]
+}
+Pose {
+  translation 2.13 0.9 1.37
+  children [ Shape { appearance PBRAppearance { baseColor 0.55 0.55 0.5 roughness 0.4 metalness 0 } geometry Cylinder { radius 0.035 height 0.14 } } ]
+}
+Pose {
+  translation 2.13 0.9 1.47
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 emissiveColor 1 0.22 0 emissiveIntensity 2.5 } geometry Box { size 0.1 0.05 0.06 } } ]
+}
+Pose {
+  translation 2.13 1.2 1.37
+  children [ Shape { appearance PBRAppearance { baseColor 0.55 0.55 0.5 roughness 0.4 metalness 0 } geometry Cylinder { radius 0.035 height 0.14 } } ]
+}
+Pose {
+  translation 2.13 1.2 1.47
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.1 0.05 0.06 } } ]
+}
+Pose {
+  translation 2.4 0.75 1.62
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.3 } geometry Cylinder { radius 0.13 height 1 } } ]
+}
+Pose {
+  translation 2.4 0.35 1.4
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.3 } geometry Box { size 0.04 0.04 0.22 } } ]
+}
+Pose {
+  translation 2.4 1.15 1.4
+  children [ Shape { appearance PBRAppearance { baseColor 0.3 0.42 0.36 roughness 0.5 metalness 0.3 } geometry Box { size 0.04 0.04 0.22 } } ]
+}
+Pose {
+  translation 2.35 0.072 0.95
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/placa_trafo.png" ] } } geometry Plane { size 0.44 0.22 } } ]
+}
+Pose {
+  translation 2.35 0.072 0.55
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/riesgo_electrico.png" ] } } geometry Plane { size 0.26 0.26 } } ]
+}
+Pose {
+  translation 1.755 0.25 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.03 0.28 0.17 } } ]
+}
+Pose {
+  translation 1.737 0.25 1.05
+  rotation 0.57735 -0.57735 -0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/display_temp.png" ] } emissiveColorMap ImageTexture { url [ "textures/display_temp.png" ] } emissiveColor 1 1 1 emissiveIntensity 1.2 } geometry Plane { size 0.24 0.12 } } ]
+}
+Pose {
+  translation 2.35 0.75 0.006
+  children [ Shape { appearance PBRAppearance { baseColor 0.22 0.22 0.22 roughness 0.6 metalness 0.8 } geometry Box { size 1.5 2 0.012 } } ]
+}
+# ---- Barrera de proteccion de la celda del transformador (postes y barandillas amarillas) ----
+Solid {
+  translation 1.25 -0.75 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_12"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 1.25 0.15 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_13"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 1.25 1.05 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_14"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 1.25 1.95 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_15"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 1.25 2.45 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_16"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 2 -0.75 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_17"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 2.75 -0.75 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_18"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 3.45 -0.75 0.6
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.05 0.05 1.2 } } ]
+  name "poste_19"
+  boundingObject Box { size 0.05 0.05 1.2 }
+}
+Solid {
+  translation 1.25 0.875 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.035 3.25 0.035 } } ]
+  name "barandilla_20"
+  boundingObject Box { size 0.035 3.25 0.035 }
+}
+Solid {
+  translation 2.375 -0.75 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 2.25 0.035 0.035 } } ]
+  name "barandilla_21"
+  boundingObject Box { size 2.25 0.035 0.035 }
+}
+Solid {
+  translation 1.25 0.875 0.85
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.035 3.25 0.035 } } ]
+  name "barandilla_22"
+  boundingObject Box { size 0.035 3.25 0.035 }
+}
+Solid {
+  translation 2.375 -0.75 0.85
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 2.25 0.035 0.035 } } ]
+  name "barandilla_23"
+  boundingObject Box { size 2.25 0.035 0.035 }
+}
+Solid {
+  translation 1.25 0.875 1.18
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 0.035 3.25 0.035 } } ]
+  name "barandilla_24"
+  boundingObject Box { size 0.035 3.25 0.035 }
+}
+Solid {
+  translation 2.375 -0.75 1.18
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.5 metalness 0 } geometry Box { size 2.25 0.035 0.035 } } ]
+  name "barandilla_25"
+  boundingObject Box { size 2.25 0.035 0.035 }
+}
+Pose {
+  translation 1.227 0.6 0.85
+  rotation 0.57735 -0.57735 -0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/alta_tension.png" ] } } geometry Plane { size 0.7 0.35 } } ]
+}
+Pose {
+  translation 1.05 0.775 0.002
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.8 metalness 0 baseColorMap ImageTexture { url [ "textures/franjas_peligro.png" ] } textureTransform TextureTransform { scale 1 28.75 } } geometry Box { size 0.12 3.45 0.004 } } ]
+}
+Pose {
+  translation 2.275 -0.95 0.002
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.8 metalness 0 baseColorMap ImageTexture { url [ "textures/franjas_peligro.png" ] } textureTransform TextureTransform { scale 20.4167 1 } } geometry Box { size 2.45 0.12 0.004 } } ]
+}
+# ---- Celdas de media tension (linea, linea, proteccion, medida) en el muro oeste ----
+Solid {
+  translation -3.08 -0.55 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.82 0.83 roughness 0.4 metalness 0.5 } geometry Box { size 0.84 0.41 1.8 } } ]
+  name "celda_mt_26"
+  boundingObject Box { size 0.84 0.41 1.8 }
+}
+Pose {
+  translation -2.657 -0.55 1.15
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/sinoptico_celda.png" ] } } geometry Plane { size 0.2 0.4 } } ]
+}
+Pose {
+  translation -2.656 -0.55 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.7 0.72 0.73 roughness 0.35 metalness 0.6 } geometry Box { size 0.008 0.34 0.7 } } ]
+}
+Pose {
+  translation -2.65 -0.65 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.035 height 0.02 } } ]
+}
+Pose {
+  translation -2.648 -0.65 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.2 0.8 0.3 roughness 0.6 metalness 0 emissiveColor 0.1 0.8 0.2 emissiveIntensity 0.6 } geometry Cylinder { radius 0.028 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 -0.51 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 -0.465 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 -0.42 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.63 -0.55 0.875
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.03 0.1 } } ]
+}
+Solid {
+  translation -3.08 -0.1 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.82 0.83 roughness 0.4 metalness 0.5 } geometry Box { size 0.84 0.41 1.8 } } ]
+  name "celda_mt_27"
+  boundingObject Box { size 0.84 0.41 1.8 }
+}
+Pose {
+  translation -2.657 -0.1 1.15
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/sinoptico_celda.png" ] } } geometry Plane { size 0.2 0.4 } } ]
+}
+Pose {
+  translation -2.656 -0.1 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.7 0.72 0.73 roughness 0.35 metalness 0.6 } geometry Box { size 0.008 0.34 0.7 } } ]
+}
+Pose {
+  translation -2.65 -0.2 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.035 height 0.02 } } ]
+}
+Pose {
+  translation -2.648 -0.2 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.2 0.8 0.3 roughness 0.6 metalness 0 emissiveColor 0.1 0.8 0.2 emissiveIntensity 0.6 } geometry Cylinder { radius 0.028 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 -0.06 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 -0.015 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 0.03 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.63 -0.1 0.875
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.03 0.1 } } ]
+}
+Solid {
+  translation -3.08 0.4 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.82 0.83 roughness 0.4 metalness 0.5 } geometry Box { size 0.84 0.51 1.8 } } ]
+  name "celda_mt_28"
+  boundingObject Box { size 0.84 0.51 1.8 }
+}
+Pose {
+  translation -2.657 0.4 1.15
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/sinoptico_celda.png" ] } } geometry Plane { size 0.2 0.4 } } ]
+}
+Pose {
+  translation -2.656 0.4 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.7 0.72 0.73 roughness 0.35 metalness 0.6 } geometry Box { size 0.008 0.44 0.7 } } ]
+}
+Pose {
+  translation -2.65 0.3 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.035 height 0.02 } } ]
+}
+Pose {
+  translation -2.648 0.3 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.2 0.8 0.3 roughness 0.6 metalness 0 emissiveColor 0.1 0.8 0.2 emissiveIntensity 0.6 } geometry Cylinder { radius 0.028 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 0.44 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 0.485 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 0.53 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.63 0.4 0.875
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.03 0.1 } } ]
+}
+Solid {
+  translation -3.08 0.95 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.8 0.82 0.83 roughness 0.4 metalness 0.5 } geometry Box { size 0.84 0.51 1.8 } } ]
+  name "celda_mt_29"
+  boundingObject Box { size 0.84 0.51 1.8 }
+}
+Pose {
+  translation -2.657 0.95 1.15
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/sinoptico_celda.png" ] } } geometry Plane { size 0.2 0.4 } } ]
+}
+Pose {
+  translation -2.656 0.95 0.45
+  children [ Shape { appearance PBRAppearance { baseColor 0.7 0.72 0.73 roughness 0.35 metalness 0.6 } geometry Box { size 0.008 0.44 0.7 } } ]
+}
+Pose {
+  translation -2.65 0.85 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.035 height 0.02 } } ]
+}
+Pose {
+  translation -2.648 0.85 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 0.2 0.8 0.3 roughness 0.6 metalness 0 emissiveColor 0.1 0.8 0.2 emissiveIntensity 0.6 } geometry Cylinder { radius 0.028 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 0.99 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 1.035 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.65 1.08 1.55
+  rotation 0 1 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 0.1 0.1 roughness 0.6 metalness 0 emissiveColor 1 0.1 0.1 emissiveIntensity 2 } geometry Cylinder { radius 0.012 height 0.02 } } ]
+}
+Pose {
+  translation -2.63 0.95 0.875
+  children [ Shape { appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.03 0.1 } } ]
+}
+Pose {
+  translation -3.497 1.75 1.6
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/alta_tension.png" ] } } geometry Plane { size 0.9 0.45 } } ]
+}
+Pose {
+  translation -2.657 0.4 1.7
+  rotation 0.57735 0.57735 0.57735 2.0944
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/display_kv.png" ] } emissiveColorMap ImageTexture { url [ "textures/display_kv.png" ] } emissiveColor 1 1 1 emissiveIntensity 1.2 } geometry Plane { size 0.24 0.1 } } ]
+}
+Pose {
+  translation -2.83 0.2 0.006
+  children [ Shape { appearance PBRAppearance { baseColor 0.15 0.15 0.16 roughness 0.95 metalness 0 } geometry Box { size 1.4 2.3 0.012 } } ]
+}
+Pose {
+  translation -2.04 0.2 0.014
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.8 metalness 0 baseColorMap ImageTexture { url [ "textures/franjas_peligro.png" ] } textureTransform TextureTransform { scale 1 19.1667 } } geometry Box { size 0.12 2.3 0.004 } } ]
+}
+# ---- Cuadro de baja tension (CBT) en el muro norte: indicadores para lectura OCR y embarrado a la vista ----
+Solid {
+  translation -0.9 2.25 0.95
+  children [ Shape { appearance PBRAppearance { baseColor 0.86 0.86 0.82 roughness 0.45 metalness 0.4 } geometry Box { size 1.6 0.5 1.9 } } ]
+  name "cuadro_bt_30"
+  boundingObject Box { size 1.6 0.5 1.9 }
+}
+Pose {
+  translation -1.4 1.997 1.25
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/voltimetro.png" ] } } geometry Plane { size 0.2 0.2 } } ]
+}
+Pose {
+  translation -1.15 1.997 1.25
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/amperimetro.png" ] } } geometry Plane { size 0.2 0.2 } } ]
+}
+Pose {
+  translation -1.275 1.997 1.52
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/display_kv.png" ] } emissiveColorMap ImageTexture { url [ "textures/display_kv.png" ] } emissiveColor 1 1 1 emissiveIntensity 1.2 } geometry Plane { size 0.3 0.15 } } ]
+}
+Pose {
+  translation -1.275 1.997 0.55
+  rotation 1 0 0 1.5708
+  children [ Shape { appearance PBRAppearance { baseColor 1 1 1 roughness 0.7 metalness 0 baseColorMap ImageTexture { url [ "textures/riesgo_electrico.png" ] } } geometry Plane { size 0.26 0.26 } } ]
+}
+Pose {
+  translation -0.5 1.999 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.08 0.08 0.09 roughness 0.9 metalness 0 } geometry Box { size 0.62 0.008 0.9 } } ]
+}
+Pose {
+  translation -0.5 1.98 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.56 0.012 0.05 } } ]
+}
+Pose {
+  translation -0.68 1.965 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.5 1.965 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.32 1.965 1.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.5 1.98 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.56 0.012 0.05 } } ]
+}
+Pose {
+  translation -0.68 1.965 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.5 1.965 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.32 1.965 1.05
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 emissiveColor 1 0.2 0 emissiveIntensity 3 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.5 1.98 0.8
+  children [ Shape { appearance PBRAppearance { baseColor 0.72 0.45 0.2 roughness 0.3 metalness 1 } geometry Box { size 0.56 0.012 0.05 } } ]
+}
+Pose {
+  translation -0.68 1.965 0.8
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.5 1.965 0.8
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -0.32 1.965 0.8
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.58 roughness 0.35 metalness 1 } geometry Box { size 0.045 0.02 0.07 } } ]
+}
+Pose {
+  translation -1.5 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -1.41 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -1.32 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -1.23 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -1.14 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -1.05 1.99 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.6 metalness 0 } geometry Box { size 0.06 0.02 0.11 } } ]
+}
+Pose {
+  translation -0.9 1.85 0.006
+  children [ Shape { appearance PBRAppearance { baseColor 0.98 0.8 0 roughness 0.6 metalness 0 } geometry Box { size 1.8 0.12 0.004 } } ]
+}
+# ---- Bandeja de cables, banqueta aislante y pertiga ----
+Pose {
+  translation 0 2.35 2.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.6 roughness 0.5 metalness 0.8 } geometry Box { size 6.6 0.25 0.06 } } ]
+}
+Pose {
+  translation -3.35 0 2.3
+  children [ Shape { appearance PBRAppearance { baseColor 0.6 0.6 0.6 roughness 0.5 metalness 0.8 } geometry Box { size 0.25 4.6 0.06 } } ]
+}
+Solid {
+  translation -2.2 -2.1 0.1
+  children [ Shape { appearance PBRAppearance { baseColor 0.75 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.5 0.5 0.04 } } ]
+  name "banqueta_31"
+  boundingObject Box { size 0.5 0.5 0.04 }
+}
+Pose {
+  translation -2.4 -2.3 0.04
+  children [ Shape { appearance PBRAppearance { baseColor 0.9 0.9 0.85 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.03 height 0.08 } } ]
+}
+Pose {
+  translation -2.4 -1.9 0.04
+  children [ Shape { appearance PBRAppearance { baseColor 0.9 0.9 0.85 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.03 height 0.08 } } ]
+}
+Pose {
+  translation -2 -2.3 0.04
+  children [ Shape { appearance PBRAppearance { baseColor 0.9 0.9 0.85 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.03 height 0.08 } } ]
+}
+Pose {
+  translation -2 -1.9 0.04
+  children [ Shape { appearance PBRAppearance { baseColor 0.9 0.9 0.85 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.03 height 0.08 } } ]
+}
+Pose {
+  translation -3.38 -2.3 0.9
+  children [ Shape { appearance PBRAppearance { baseColor 0.95 0.75 0.1 roughness 0.6 metalness 0 } geometry Cylinder { radius 0.015 height 1.8 } } ]
+}
