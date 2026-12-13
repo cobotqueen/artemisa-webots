@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+  ARTEMISA - Panel de mando del MiR200 y del UR3e (ventana de robot de Webots).
+  Manda textos al controlador mir200_teleop: "adelante", "atras", "izquierda", "derecha", "parar" y "pose:N".
+  Recibe "estado:v;w" con la velocidad de avance (m/s) y de giro (rad/s).
+  Funciona igual en Webots de escritorio y en el navegador con webots.cloud.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARTEMISA · Panel de mando</title>
+  <style>
+    :root { --fondo: #14181c; --tarjeta: #1f262d; --borde: #33404b; --texto: #e8edf1; --tenue: #9aa8b4;
+            --acento: #f9cc00; --peligro: #d9382e; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; background: var(--fondo); color: var(--texto);
+           font-family: system-ui, "Segoe UI", Roboto, sans-serif; font-size: 15px; }
+    h1 { font-size: 17px; margin: 0 0 2px; letter-spacing: .04em; }
+    h1 span { color: var(--acento); }
+    p.sub { margin: 0 0 12px; color: var(--tenue); font-size: 13px; }
+    section { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    h2 { font-size: 13px; margin: 0 0 10px; color: var(--tenue); text-transform: uppercase; letter-spacing: .08em; }
+    button { font: inherit; color: var(--texto); background: #2b353f; border: 1px solid var(--borde); border-radius: 8px;
+             padding: 10px; cursor: pointer; user-select: none; touch-action: manipulation; }
+    button:hover { background: #35424e; }
+    button:active, button.activo { background: var(--acento); color: #111; border-color: var(--acento); }
+    button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+    .cruceta { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 56px); gap: 6px; justify-content: center; }
+    .cruceta button { font-size: 20px; padding: 0; }
+    #parar { background: var(--peligro); border-color: var(--peligro); font-size: 13px; font-weight: 700; }
+    #parar:active { background: #ff5a4f; color: #fff; }
+    .estado { display: flex; gap: 10px; margin-top: 12px; }
+    .dato { flex: 1; background: var(--fondo); border-radius: 8px; padding: 8px 10px; }
+    .dato small { display: block; color: var(--tenue); font-size: 12px; }
+    .dato b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .poses { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .poses button { text-align: left; }
+    .poses kbd { display: inline-block; min-width: 1.5em; text-align: center; margin-right: 6px; padding: 1px 4px; border-radius: 4px;
+                 background: var(--fondo); color: var(--acento); font: inherit; font-weight: 700; }
+    .poses button.activo kbd, .poses button:active kbd { background: #111; }
+    p.ayuda { margin: 0; color: var(--tenue); font-size: 12.5px; line-height: 1.45; }
+    #conexion { color: var(--tenue); }
+    #conexion.ok { color: #62d26f; }
+  </style>
+  <script type="module">
+    import RobotWindow from 'https://cyberbotics.com/wwi/R2027a/RobotWindow.js';
+    window.robotWindow = new RobotWindow();
+    window.dispatchEvent(new Event('panel-listo'));
+  </script>
+  <script>
+    function iniciar() {
+      const enviar = (texto) => { if (window.robotWindow) window.robotWindow.send(texto); };
+
+      // Lo que llega del controlador: "estado:v;w"
+      window.robotWindow.receive = (mensaje) => {
+        if (typeof mensaje !== 'string' || !mensaje.startsWith('estado:')) return;
+        const [v, w] = mensaje.slice(7).split(';').map(Number);
+        document.getElementById('v').textContent = v.toFixed(2);
+        document.getElementById('w').textContent = w.toFixed(2);
+        const c = document.getElementById('conexion');
+        c.textContent = 'Conectado con el MiR200';
+        c.className = 'ok';
+      };
+
+      // Botones de movimiento: una pulsacion = un paso; si se mantiene, repite como una tecla.
+      document.querySelectorAll('[data-orden]').forEach((boton) => {
+        let repeticion = null;
+        const soltar = () => { clearInterval(repeticion); repeticion = null; };
+        boton.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          enviar(boton.dataset.orden);
+          if (boton.dataset.orden !== 'parar') repeticion = setInterval(() => enviar(boton.dataset.orden), 120);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => boton.addEventListener(ev, soltar));
+        // Para quien navega con tabulador y Enter
+        boton.addEventListener('click', (e) => { if (e.detail === 0) enviar(boton.dataset.orden); });
+      });
+
+      // Poses del brazo
+      const marcarPose = (n) => document.querySelectorAll('[data-pose]').forEach((b) => b.classList.toggle('activo', b.dataset.pose === String(n)));
+      const pedirPose = (n) => { enviar('pose:' + n); marcarPose(n); };
+      document.querySelectorAll('[data-pose]').forEach((b) => b.addEventListener('click', () => pedirPose(b.dataset.pose)));
+      marcarPose(1);
+
+      // Con el panel en primer plano, el teclado tambien vale (flechas, espacio y 1-6).
+      const teclas = { ArrowUp: 'adelante', ArrowDown: 'atras', ArrowLeft: 'izquierda', ArrowRight: 'derecha', ' ': 'parar' };
+      window.addEventListener('keydown', (e) => {
+        if (teclas[e.key]) { e.preventDefault(); enviar(teclas[e.key]); }
+        else if (e.key >= '1' && e.key <= '6' && !e.repeat) pedirPose(e.key);
+      });
+    }
+    // El modulo de arriba se carga despues que este script: esperamos a que avise.
+    window.addEventListener('panel-listo', iniciar, { once: true });
+  </script>
+</head>
+<body>
+  <h1><span>ARTEMISA</span> · Panel de mando</h1>
+  <p class="sub" id="conexion">Esperando a la simulación… (pulsa ▶ en Webots)</p>
+
+  <section>
+    <h2>MiR200 · robot móvil</h2>
+    <div class="cruceta">
+      <span></span><button data-orden="adelante" aria-label="Más velocidad hacia delante">▲</button><span></span>
+      <button data-orden="izquierda" aria-label="Girar a la izquierda">◀</button>
+      <button id="parar" data-orden="parar">PARAR</button>
+      <button data-orden="derecha" aria-label="Girar a la derecha">▶</button>
+      <span></span><button data-orden="atras" aria-label="Menos velocidad, o marcha atrás">▼</button><span></span>
+    </div>
+    <div class="estado">
+      <div class="dato"><small>Avance (m/s)</small><b id="v">0.00</b></div>
+      <div class="dato"><small>Giro (rad/s)</small><b id="w">0.00</b></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>UR3e · poses de inspección</h2>
+    <div class="poses">
+      <button data-pose="1"><kbd>1</kbd>Transporte</button>
+      <button data-pose="2"><kbd>2</kbd>Frente</button>
+      <button data-pose="3"><kbd>3</kbd>Izquierda</button>
+      <button data-pose="4"><kbd>4</kbd>Derecha</button>
+      <button data-pose="5"><kbd>5</kbd>Frente alta</button>
+      <button data-pose="6"><kbd>6</kbd>Frente baja</button>
+    </div>
+  </section>
+
+  <p class="ayuda">Cada pulsación de ▲ suma 0,05 m/s (máx. 1,1) y la velocidad se queda puesta hasta que pulses PARAR.
+    Con este panel en primer plano también valen las flechas, la barra espaciadora y las teclas 1 a 6.</p>
+</body>
+</html>
